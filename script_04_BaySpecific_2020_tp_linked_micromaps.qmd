@@ -1161,7 +1161,7 @@ On November 10, 2026, I caught that I had omitted Beatty Bayou and Mill Bayou st
 # Pulling all of the station data at one time
 
 # first pull stations
-# omitted Beatty Bayou and Mill Bayou
+# omitted Beatty Bayou and Mill Bayou in this code
 #xall_station1 <- dplyr::filter(np_sf1, bay == "Crooked Creek" | bay == "Burnt Mill Creek" | bay == "Warren Bayou" | bay == "West Bay" | bay == "Robinson Bayou" | bay == "Goose Bayou" | bay == "Upper Goose Bayou" | bay == "Fannin Bayou" | bay == "North Bay" | bay == "Deer Point Lake" | bay == "Watson Bayou" | bay == "Pitts Bayou"| bay == "Callaway Bayou" | bay == "Laird Bayou" | bay == "Sandy Creek" | bay == "Parker Bayou"| bay == "Eagle Nest Bayou" | bay == "East Bay" | monitoring_location_id == "NWFYI0018" | bay == "Grand Lagoon"| bay == "Johnson Bayou" | bay == "Massalina Bayou" | bay == "Posten Bayou" | bay == "Pretty Bayou" | bay == "St. Andrew Bay")
 
 all_station1 <- dplyr::filter(np_sf1, bay == "Crooked Creek" | bay == "Burnt Mill Creek" | bay == "Warren Bayou" | bay == "West Bay" | bay == "Robinson Bayou" | bay == "Beatty Bayou" | bay == "Goose Bayou" | bay == "Upper Goose Bayou" | bay == "Fannin Bayou" | bay == "Mill Bayou" | bay == "North Bay" | bay == "Deer Point Lake" | bay == "Watson Bayou" | bay == "Pitts Bayou"| bay == "Callaway Bayou" | bay == "Laird Bayou" | bay == "Sandy Creek" | bay == "Parker Bayou"| bay == "Eagle Nest Bayou" | bay == "East Bay" | monitoring_location_id == "NWFYI0018" | bay == "Grand Lagoon"| bay == "Johnson Bayou" | bay == "Massalina Bayou" | bay == "Posten Bayou" | bay == "Pretty Bayou" | bay == "St. Andrew Bay")
@@ -1185,10 +1185,10 @@ all_station3 <- all_station2 |>
 distinct(all_station3, monitoring_location_id) %>% arrange(., monitoring_location_id) %>% print(n=Inf)
 # return 102 stations
 
-tp_bw_all2020 <- dplyr::filter(all_station3, year == 2020 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.")
+tp_bw_all2023 <- dplyr::filter(all_station3, year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.")
 
-summary(tp_bw_all2020$tp)
-summary(log(tp_bw_all2020$tp))
+summary(tp_bw_all2023$tp)
+summary(log(tp_bw_all2023$tp))
 
 # used median logged value in linked micromaps
 # in 2020 have 300 obs, median 0.014, median logged -4.27, 10 Na'S
@@ -1197,9 +1197,9 @@ summary(log(tp_bw_all2020$tp))
 # in 2023 have 303 obs, median 0.013, median logged -4.34, 21 NA's!!
 
 # repeat selection and counting again, but use bay variable to see if that count matches linked micromap 5 number summary stats
-bw_2020_locations1 <- dplyr::select(tp_bw_all2020, monitoring_location_id) 
+bw_2023_locations1 <- dplyr::select(tp_bw_all2023, monitoring_location_id) 
 
-n_bw_2020_locations1 <- bw_2020_locations1 |> group_by(monitoring_location_id) |> summarise(
+n_bw_2023_locations1 <- bw_2023_locations1 |> group_by(monitoring_location_id) |> summarise(
   n_location_id = dplyr::n()) |> 
   print(n = Inf)
 # in both 2022 and 2023 get returns of 53 observations, now including BAY-BEATTY-BAYOU-1 and 2(?) Mill Bayou Stations, BAY-MIL-BAY-1U and BAY-MILL-BAYOU-1. Each of those have 5 obs
@@ -1207,25 +1207,26 @@ n_bw_2020_locations1 <- bw_2020_locations1 |> group_by(monitoring_location_id) |
 # in 2020 returns 55 observations. Need to overlay the 4 years to see which stations get dropped over time
 
 
-bw_2020_bays1 <- dplyr::select(tp_bw_all2020, bay) 
+bw_2023_bays1 <- dplyr::select(tp_bw_all2023, bay) 
 
 
-n_bw_2020_bays1 <- bw_2020_bays1 |> group_by(bay) |> summarise(
+n_bw_2023_bays1 <- bw_2023_bays1 |> group_by(bay) |> summarise(
   n_bay_id = dplyr::n()) |> 
   print(n = Inf)
 # have 25 obs for 25 bays and bayous
 
-bw_2020_locations2 <- unique.data.frame(bw_2020_locations1)
+bw_2023_locations2 <- unique.data.frame(bw_2023_locations1)
 # returns 53 distinct monitoring location ids
 # in 2021 returns 54 distinct monitoring location ids
 # in 2020 returns 55 distinct monitoring location ids
 print(bw_2020_locations2, n = Inf)
 
-bw_2020_locationsbays1 <- dplyr::select(tp_bw_all2020, c(bay, monitoring_location_id)) 
+# this sf object has both bays and monitoring location ids
+bw_2023_locationsbays1 <- dplyr::select(tp_bw_all2023, c(bay, monitoring_location_id)) 
 
-bw_2020_locationsbays2 <- unique.data.frame(bw_2020_locationsbays1)
+bw_2023_locationsbays2 <- unique.data.frame(bw_2023_locationsbays1)
 # returns 53 distinct stations
-print(bw_2020_locationsbays2, n = Inf)
+print(bw_2023_locationsbays2, n = Inf)
 
 mapview(tp_bw_all2023)
 

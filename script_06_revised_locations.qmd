@@ -87,8 +87,8 @@ mapview(rev_station_sf1) + mapview(sf_bbl2)
 
 # mapview(hab_sf1, zcol = "Depth", cex = "Depth", alpha.regions = .8, legend = TRUE, popup = popupTable(hab_sf1, zcol = c("Depth", "Site"))) + mapview(bigbend_seagrass)
 
-# index more spatially extensive sf object against small spatial extent results in a clip
-# now have 53 entries
+# index more spatially extensive sf object, rev_station_sf1 in this case, against small spatial extent, which is sf_bbl2, results in a clip
+# now have 53 entries of points of revised locations
 rev_station_sf2 <- rev_station_sf1[sf_bbl2, ]
 
 ```
@@ -96,33 +96,37 @@ rev_station_sf2 <- rev_station_sf1[sf_bbl2, ]
 ## Sync Maps
 
 ```{r sync_maps}
-# I believe my linked micromaps are based on 50 stations
+# I believe my linked micromaps are based on 53 stations in 2023
 rev1 <- mapview(rev_station_sf2, col.regions = "magenta")
 locations_bays <- mapview(bw_2023_locationsbays2, col.regions = "green")
 
 sync(rev1, locations_bays, ncol = 1)
+
+# this creates an overlay map and see rather sizeable offsets between 2 sets of station points in Crooked Creek, Burnt Mill Creek and Grand Lagoon when scale bar at 10 km. When zoom  in see other offsets as well.
+mapview(rev_station_sf2) + mapview(bw_2023_locationsbays2, col.regions = "green")
+
 ```
 
-## Compare Coordinates
+## Calculate knn=1 distance
 
-```{r compare_coords}
+```{r knn1_distance}
 
-st_crs(rev_station_sf2) == st_crs(bw_2023_locationsbays2)
+# st_crs(rev_station_sf2) == st_crs(bw_2023_locationsbays2)
+# 
+# coords_rev1 <- st_coordinates(rev_station_sf2)
+# 
+# coords_bw2023_1 <- st_coordinates(bw_2023_locationsbays2)
+# 
+# coordinates_are_equal <- isTRUE(all.equal(coords_rev1, coords_bw2023_1))
+# 
+# print(coordinates_are_equal)
 
-coords_rev1 <- st_coordinates(rev_station_sf2)
 
-coords_bw2023_1 <- st_coordinates(bw_2023_locationsbays2)
-
-coordinates_are_equal <- isTRUE(all.equal(coords_rev1, coords_bw2023_1))
-
-print(coordinates_are_equal)
-
-
-matched_points <- st_join(rev_station_sf2, bw_2023_locationsbays2)
+# matched_points <- st_join(rev_station_sf2, bw_2023_locationsbays2)
 
 # code from script 02
 
-# get closest neighbor of more recent stations to bw ID
+# get closest neighbor of revised stations to bw stations used in linked micromap in 2023
 distnn_rid1 = st_join(rev_station_sf2, bw_2023_locationsbays2, join = st_nn, k = 1, progress = FALSE)
 class(distnn_rid1)
 str(distnn_rid1)
@@ -142,5 +146,7 @@ distnn_rid1
 print(distnn_rid1, n = 53)
 View(distnn_rid1)
 # click show in window icon, which is next to the filter icon of distnn_or1 df tab. That dataframe window can be placed next to the synced maps so a match can be made between a station number and a monitoring location name.
+
+write.csv(distnn_rid1,file="distnn_rid1.csv",sep=",",row.names=F)
 
 ```
