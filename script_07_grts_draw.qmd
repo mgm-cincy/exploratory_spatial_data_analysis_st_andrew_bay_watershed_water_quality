@@ -1,0 +1,17 @@
+---
+title: "script_07_grts_draw"
+author: "Mike McManus"
+format: html
+editor: visual
+---
+
+## Libraries
+
+```{r libraries}
+library(spsurvey)
+```
+
+
+## Log
+
+
