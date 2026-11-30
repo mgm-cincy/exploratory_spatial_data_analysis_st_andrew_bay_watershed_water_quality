@@ -3,6 +3,8 @@ title: "script_07_grts_draw"
 author: "Mike McManus"
 format: html
 editor: visual
+editor_options: 
+  chunk_output_type: console
 ---
 
 ## Libraries
@@ -11,7 +13,17 @@ editor: visual
 library(spsurvey)
 ```
 
-
 ## Log
+2026-11-30 updated to spsurvey 5.7
 
+## Single Polygon Draw
+```{r single_polygon}
+
+set.seed(851)
+
+sf_all2 <- st_read("output_sampleframes_surveys/sf_all2.shp")
+
+eqdraw_polygon <- grts(sf_all2, n_base = 30, n_over = 6)
+
+```
 
