@@ -12,17 +12,22 @@ editor_options:
 ```{r libraries}
 library(spsurvey)
 library(mapview)
+
 ```
 
 ## Log
 
-2026-11-30 updated to spsurvey 5.7
+2026-12-01 drew stratified bays, bayous, and lagoon survey design
+
+2026-11-30 updated to spsurvey 5.7 and drew single polygon and bay segments survey designs
 
 ## Single Polygon Draw
+
 This initial draw puts two sites way out on the East Bay Intracoastal Water Way. I think we need to cut off the EB ICWW at either upstream or downstream of Turtle Slough.
+
 ```{r single_polygon_draw}
 
-set.seed(851)
+set.seed(8510)
 
 sf_all2 <- st_read("output_sampleframes_surveys/sf_all2.shp")
 
@@ -37,10 +42,12 @@ mapview(eqdraw_polygon$sites_base, col.regions = "yellow") + mapview(eqdraw_poly
 ```
 
 ## Bay Segments Only Draw
+
 This draw looks good for sampling bay segments. But, Bayou George gets sampled as part of Deer Point Lake.
+
 ```{r baysegments_draw}
 
-set.seed(959)
+set.seed(9590)
 
 sf_baysegmt2 <- st_read("output_sampleframes_surveys/sf_baysegmt2.shp")
 
@@ -52,12 +59,39 @@ strata_n <- c(`Deer Point Lake` = 6, `East Bay` = 6, `North Bay` = 6, `St. Andre
 # note n_over applies to per level of stratification
 strat_bayseg <- grts(sf_baysegmt2, n_base = strata_n, n_over = 2, stratum_var = "SEGMENT_NA")
 
-mapview(strat_bayseg$sites_base, col.regions = "yellow") + mapview(sf_baysegmt2)
+mapview(strat_bayseg$sites_base, zcol = "stratum") + mapview(sf_baysegmt2)
 
 
 mapview(strat_bayseg$sites_base, col.regions = "yellow") + mapview(strat_bayseg$sites_over, col.regions = "red") + mapview(sf_baysegmt2)
 
 
+
+```
+
+## Stratified Bay Segments, Bayous, and Lagoons
+
+Still need to figure out coding for rotating bayous.
+
+```{r stratified_bayseg_bayous}
+
+set.seed(8430)
+
+sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
+
+names(sf_bbl2)
+head(sf_bbl2)
+
+unique(sf_bbl2$wbody_type)
+
+strata_n <- c(dpl = 6, eb = 4, nb = 4, sab = 4, wb = 4, eb_b = 2, nb_b = 2, sab_b = 2, wb_b = 2)
+
+# note n_over applies to per level of stratification
+strat_bbl <- grts(sf_bbl2, n_base = strata_n, n_over = 2, stratum_var = "wbody_type")
+
+mapview(strat_bbl$sites_base, zcol = "stratum") + mapview(sf_bbl2)
+
+
+mapview(strat_bbl$sites_base, col.regions = "yellow") + mapview(strat_bbl$sites_over, col.regions = "red") + mapview(sf_bbl2)
 
 ```
 
