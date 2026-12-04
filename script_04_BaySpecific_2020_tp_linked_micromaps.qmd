@@ -1348,6 +1348,10 @@ Trying to see if NA's occurred in the same time period and if very high TP conce
 
 ```{r facet_map}
 
+sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
+
+tp_bw_all <- dplyr::filter(all_station3, sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC." & (year == 2020 | year == 2021 | year == 2022 | year == 2023))
+
 tp_bubble_facet <- tm_shape(sf_bbl2) +
   tm_fill("#dddddd") + 
 tm_shape(tp_bw_all2023) +
@@ -1355,6 +1359,15 @@ tm_shape(tp_bw_all2023) +
              # size.scale = tm_scale_continuous_log(values.scale = "dep_result_value_number"),
              size.legend = tm_legend("TP (mg/L)")) +
   tm_facets(by = "yrmm_factor")
+
+tp_bubble_yrs <- tm_shape(sf_bbl2) +
+  tm_fill("#dddddd") + 
+tm_shape(tp_bw_all) +
+  tm_bubbles(size =  "tp",
+             # size.scale = tm_scale_continuous_log(values.scale = "dep_result_value_number"),
+             size.legend = tm_legend("TP (mg/L)")) +
+  tm_facets_wrap(by = "year", ncol = 2)
+
 
 tp_bubble <- tm_shape(sf_bbl2) +
   tm_fill("#dddddd") + 
@@ -1375,7 +1388,7 @@ ggplot(tp_bw_all2023, aes(x = log(tp), y = log(tn))) + geom_point() + labs(x = "
 
 ggsave("output_corr/corr_tptn_2023v2.pdf", width = 10, height = 6, units = "in")
 
-tp_bw_all <- dplyr::filter(all_station3, sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC." & (year == 2020 | year == 2021 | year == 2022 | year == 2023))
+
 
 ggplot(tp_bw_all, aes(x = log(tp), y = log(tn))) + geom_point(aes(colour = factor(year))) + labs(x = "Log TP, (mg/L)", y = "Log TN, (mg/L)", title = "Total Phosphorus and Total Nitrogen Bay Segments", subtitle = "WIN Data BayWatch 2020-2023, n = 1193") + facet_wrap(vars(bay), scales = "fixed")
 
