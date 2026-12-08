@@ -1049,8 +1049,8 @@ mapview(bayous_sab1)
 mapview(sab_station3, col.regions = "green") + bayous_sab1
 
 # getting 5-number summary from points data
-tp_sab2020 <- st_set_geometry(sab_station3, NULL) %>% 
-  dplyr::filter(., year == 2020 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
+tp_sab2023 <- st_set_geometry(sab_station3, NULL) %>% 
+  dplyr::filter(., year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
   dplyr::select(., tp, bay) %>% 
   group_by(., bay) %>% 
   summarize(., tp_min = fivenum(tp)[1],
@@ -1231,8 +1231,8 @@ print(bw_2023_locationsbays2, n = Inf)
 mapview(tp_bw_all2023)
 
 
-tp_bw_stats2020 <- st_set_geometry(all_station3, NULL) %>% 
-  dplyr::filter(., year == 2020 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
+tp_bw_stats2023 <- st_set_geometry(all_station3, NULL) %>% 
+  dplyr::filter(., year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
   dplyr::select(., tp, bay) %>% 
   group_by(., bay) %>% 
   summarize(., tp_min = fivenum(tp)[1],
@@ -1269,7 +1269,7 @@ tp_bw_stats2020 <- st_set_geometry(all_station3, NULL) %>%
 # St. Andrew Bay Passes when I add in BAY-WE-STBAY-5 and filter out NWFYI0018 and BAY-ST-EWBAY-3
 
 # use right_join so cut down polygons to n=25 to match stats
-tp_bw_stats2020v2 <- right_join(sf_bbl2, tp_bw_stats2020, by = join_by(SEGMENT_NA == bay), keep = TRUE)
+tp_bw_stats2023v2 <- right_join(sf_bbl2, tp_bw_stats2023, by = join_by(SEGMENT_NA == bay), keep = TRUE)
 
 
 mapview(tp_bw_stats2020v2, zcol = "tp_med", legend = TRUE) 
@@ -1399,6 +1399,56 @@ ggplot(tp_bw_all, aes(x = log(tp), y = log(tn))) + geom_point(aes(colour = facto
 ggsave("output_corr/corr_tptn_2020_2023_free.pdf", width = 10, height = 6, units = "in")
 
 ```
+
+## STEM Median Bubble Maps
+Need to get median TP and TN of each station as a point sf object so can overlay on bay and bayou polygons.
+
+```{r median_bubbles}
+
+
+tptn_bw_med2023 <- tp_bw_all2023 %>% 
+  dplyr::filter(., year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
+  dplyr::select(., tp, tn, monitoring_location_id) %>% 
+  group_by(., monitoring_location_id) %>% 
+  summarize(., tp_min = fivenum(tp)[1],
+            tp_q1 = fivenum(tp)[2],
+            tp_med = fivenum(tp)[3],
+            tp_q3 = fivenum(tp)[4],
+            tp_max = fivenum(tp)[5],
+            tn_min = (fivenum(tn)[1]),
+            tn_q1 = (fivenum(tn)[2]),
+            tn_med = (fivenum(tn)[3]),
+            tn_q3 = (fivenum(tn)[4]),
+            tn_max = (fivenum(tn)[5]),
+            tp_count = dplyr::n(),
+            tp_mean = mean(tp, na.rm = TRUE),
+            tp_na_count = sum(is.na(tp)),
+            tn_count = dplyr::n(),
+            tn_mean = mean(tn, na.rm = TRUE),
+            tn_na_count = sum(is.na(tn)))%>% 
+  print(n = Inf)
+
+
+
+tp_bubble_facet <- tm_shape(sf_bbl2) +
+  tm_fill("#dddddd") + 
+tm_shape(tptn_bw_med2023) +
+  tm_bubbles(size =  "tp_med",
+             # size.scale = tm_scale_continuous_log(values.scale = "dep_result_value_number"),
+             size.legend = tm_legend("Median TP Concentration (mg/L)"))
+
+
+tm_shape(sf_bbl2) +
+  tm_fill("#dddddd") + 
+tm_shape(tptn_bw_med2023) +
+  tm_bubbles(size =  "tn_med",
+             # size.scale = tm_scale_continuous_log(values.scale = "dep_result_value_number"),
+             size.legend = tm_legend("Median TN Concentration (mg/L)"))
+
+
+
+```
+
 
 ## Station and Polygon Issues
 

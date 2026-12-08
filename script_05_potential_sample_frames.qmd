@@ -438,7 +438,7 @@ mapview(point_on_sfbbl2, col.regions = "yellow") + sf_bbl2
 
 ```
 
-## HUC8,Flowlines & Municipalities
+## Municipalities, Streams, & Huc8
 
 ```{r huc8_flowlines}
 
