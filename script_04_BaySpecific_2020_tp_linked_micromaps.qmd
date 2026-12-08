@@ -1405,6 +1405,15 @@ Need to get median TP and TN of each station as a point sf object so can overlay
 
 ```{r median_bubbles}
 
+huc8 <- get_huc(id = '03140101', type = "huc08")
+
+sab_nhd1 <- get_nhdplus(AOI = huc8, realization = "flowline")
+
+st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
+
+bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
+
+
 
 tptn_bw_med2023 <- tp_bw_all2023 %>% 
   dplyr::filter(., year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
@@ -1444,6 +1453,41 @@ tm_shape(tptn_bw_med2023) +
   tm_bubbles(size =  "tn_med",
              # size.scale = tm_scale_continuous_log(values.scale = "dep_result_value_number"),
              size.legend = tm_legend("Median TN Concentration (mg/L)"))
+
+map_tp_med_2023_v1 <- tm_shape(sf_bbl2) +
+  tm_polygons(fill = "blue", col = "blue") +
+tm_shape(tptn_bw_med2023) +
+  tm_bubbles(size =  "tp_med",
+             size.legend = tm_legend("Median TP Concentration (mg/L)",
+              orientation = "landscape",                       
+              position = tm_pos_out("right", "center"))) +
+tm_scalebar(position = c("center", "BOTTOM")) +
+tm_compass(type = "4star", size = 2, position = c("left", "BOTTOM")) +
+tm_credits("SASJBEP Bays, Bayous & Lakes; St. Andrew Baywatch TP data", position = tm_pos_out("right", "bottom")) +
+tm_layout(frame = FALSE, scale = 1.5)
+
+# Save map in landscape orientation
+tmap_save(
+  map_tp_med_2023_v1,
+  filename = "map_tp_med_2023_v1.png")
+  
+
+map_tn_med_2023_v1 <- tm_shape(sf_bbl2) +
+  tm_polygons(fill = "blue", col = "blue") +
+tm_shape(tptn_bw_med2023) +
+  tm_bubbles(size =  "tn_med",
+             size.legend = tm_legend("Median TN Concentration (mg/L)",
+              orientation = "landscape",                       
+              position = tm_pos_out("right", "center"))) +
+tm_scalebar(position = c("center", "BOTTOM")) +
+tm_compass(type = "4star", size = 2, position = c("left", "BOTTOM")) +
+tm_credits("SASJBEP Bays, Bayous & Lakes; St. Andrew Baywatch TP data", position = tm_pos_out("right", "bottom")) +
+tm_layout(frame = FALSE, scale = 1.5)
+
+
+tmap_save(
+  map_tn_med_2023_v1,
+  filename = "map_tn_med_2023_v1.png")
 
 
 
