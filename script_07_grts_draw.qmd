@@ -12,6 +12,7 @@ editor_options:
 ```{r libraries}
 library(spsurvey)
 library(mapview)
+library(tidyverse)
 
 ```
 
@@ -94,4 +95,3 @@ mapview(strat_bbl$sites_base, zcol = "stratum") + mapview(sf_bbl2)
 mapview(strat_bbl$sites_base, col.regions = "yellow") + mapview(strat_bbl$sites_over, col.regions = "red") + mapview(sf_bbl2)
 
 ```
-
