@@ -41,6 +41,8 @@ library(scales) # comma instead of scientific notation
 
 ## Log
 
+2026-12-15 calculated distances, semivariogram cloud, semivariogram plot, and robust semivariogram plot for median TP in 2023. Not particularly strong evidence of spatial autocorrelation in median TP concentrations for that year
+
 2026-11-12 Finished correct TP linked micromaps so include Beatty Bayou and Mill Bayou stations and deleted old 23 polygon code
 
 2026-11-10 I caught that I had omitted Beatty Bayou and Mill Bayou stations. I corrected that and made 2023 TP linked micromap that shows 25 polygons and their box and whisker plots. I still need to make corrected TP and TN linked micromaps.
