@@ -28,6 +28,13 @@ library(webshot) # save mapview object
 library(nngeo)
 library(micromap)
 library(tidyverse)
+library(gstat) # for semivariograms
+library(lattice) # for random semivariogram plots
+library(spmodel) # for spatial modeling
+library(scales) # comma instead of scientific notation
+library(plotly) # interactive plots
+
+
 ```
 
 ## Log
@@ -1401,6 +1408,7 @@ ggsave("output_corr/corr_tptn_2020_2023_free.pdf", width = 10, height = 6, units
 ```
 
 ## STEM Median Bubble Maps
+
 Need to get median TP and TN of each station as a point sf object so can overlay on bay and bayou polygons.
 
 ```{r median_bubbles}
@@ -1491,6 +1499,88 @@ tmap_save(
 
 
 
+```
+
+
+## Distances and Semivariograms
+```{r distances}
+
+distmat <- st_distance(tptn_bw_med2023, tptn_bw_med2023,by_element = FALSE)
+
+dim(distmat) # get the dimensions of the distance matrix
+rdistmat <- distmat[1:53, ] # change to match # sites/rows
+rdistmat1 <- as.vector(rdistmat)
+
+round(summary(rdistmat1[rdistmat1!=0]))
+
+# Knowing max distance important for variogram function as that is used in the default cutoff. That cutoff is the spatial separation distance up to which a pair of points are included in semivariance estimates.  The default is the length of the diagonal of bounding box spanning the data, which is ~ approximately the max distance.  Our default cutoff will be 44509/3 = 14,836 meters or ~ 15 km.
+
+```
+
+
+
+```{r tp_semivar}
+
+ggplot(tptn_bw_med2023, aes(tp_med)) + geom_histogram()
+# histogram of tp_med, clearly right skewed
+
+# log transformation not help so stick with original data, plus can try robust methods
+ggplot(tptn_bw_med2023, aes(log(tp_med))) + geom_histogram()
+summary(tptn_bw_med2023$tp_med)
+
+# Semivariogram Cloud
+z_tpmed_cloud =  variogram(tp_med ~ 1, tptn_bw_med2023, cloud = TRUE)
+class(z_tpmed_cloud)
+plot(z_tpmed_cloud) # default plot from gstat
+# quite of smear of points
+z1_cloud <- as.data.frame(z_tpmed_cloud)
+names(z1_cloud)
+View(z1_cloud) # brings up the semivariance cloud data so we can sort on gamma, the semivariance, to find our maximum gamma occurs at a pair of sites about 26 km apart. But, where are those sites and what are their salinities?
+
+# use ggplot2 and plotly to make cloud interactive
+zcloud_plotly <- ggplot(z1_cloud, aes(dist, gamma)) + geom_point()  + labs(x = "Euclidean Distance (m)", y = "Semivariance", title = "tp_med Semivariogram Cloud") + scale_x_continuous(labels=comma)
+ggplotly(zcloud_plotly)
+# https://r-spatial.github.io/gstat/reference/plot.variogramCloud.html
+
+# read the statement below from inside to outside.  The inner plot statement is saying plot the cloud as we did above, but with identify = TRUE we now get a interactive crosshairs to select a point on graph.  Once we make that selection and hit finish, then the outer plot statement executes to map our sites and connect the pairs of sites with a red line
+
+# plot(plot(z_sal_cloud, identify = TRUE), tptn_bw_med2023)
+
+# now going back to cloud plot we see a pair of numbers identifying that point.  We can view z1 and enter 75 under left and 56 under right to filter to only that point.   
+view(tptn_bw_med2023)
+# 56 and 75 are the the row numbers in the data frame tptn_bw_med2023 so we can get get the tp_med measurements and hand calculate gamma in z1.
+# From tptn_bw_med2023 we get
+# 56, site BB10_087, has a tp_med of 16
+# 75, site BB10_116, has a tp_med of 34.7
+
+# gamma = 1/2(z1 - z2)^2 = 1/2(34.7 - 16)^2 = 1/2(18.7^2) = 1/2(346.9)
+# gamma = 174.845
+
+# Semivariogram Plot
+# accept the defaults
+z_sal_sv1 = variogram(tp_med ~1, tptn_bw_med2023)
+plot(z_sal_sv1, ylab = "tp_med Semivariance")
+# note the smaller scale now on the y-axis
+# how are these 15 points, and their semivariance and distance, related to the cloud we saw earlier?
+
+plot(z_sal_sv1, plot.numbers = TRUE) #shows number of pairs in each binned point and we see that in the corresponding semivariogram object
+View(z_sal_sv1)
+
+# now specify cutoff and width arguments.  width specifies the distance size class, or bin or lag size, over which we will average the distances and semivariances we had in the cloud.  The specifications below mean we look at those points from the cloud in 10 km increments out to 80 km so this semivariogram plot will have 8 points plotted.
+z_sal_sv2 = variogram(tp_med ~1, tptn_bw_med2023, cutoff = 80000, width = 10000)
+plot(z_sal_sv2, ylab = "tp_med Semivariance")
+View(z_sal_sv2)
+# now view cloud data frame and filter for distances (dist) 0-10000
+View(z1_cloud)
+# those are 254 cloud points that had both averages taken of distance and gamma to make that first point in the semivariogram plot
+
+filter(z_sal_cloud, dist <= 10000) %>% 
+  summarize(
+    np = dplyr::n(),
+    mean_dist = mean(dist),
+    mean_gamma = mean(gamma)
+  )
+# these results match the z_sal_sv2 results
 ```
 
 
