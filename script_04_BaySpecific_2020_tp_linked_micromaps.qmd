@@ -1521,8 +1521,7 @@ round(summary(rdistmat1[rdistmat1!=0]))
 
 ```
 
-
-```{r tp_semivar}
+```{r tp_cloud}
 
 ggplot(tptn_bw_med2023, aes(tp_med)) + geom_histogram()
 # histogram of tp_med, clearly right skewed
@@ -1584,8 +1583,9 @@ filter(z_tpmed_cloud, dist <= 800) %>%
 ```
 
 ## Random semivariograms Median TP 2023
-I downloaded Chapter 8 code from Applied Spatial Data Analysis with R, <https://asdar-book.org/>, for generating random variograms. An initial empirical, or sample, variogram is calculated and plotted for median tp in 2023, and that object is saved. Then tp values are randomly sampled and assigned to the coordinates so that a random semivariogram can be calculated. That is done 100 times, and the grey lines of the random semivariograms are plotted with the blue line of the empirical semivariogram. The semivariogram for salinity shows suggestive evidence of spatial autocorrelation out to ~ 10 km compared to randomized semivariograms.
-I have used the script below to explore spatial structure in National Aquatic Resource Surveys (NARS) data. Output from this code chunk will be under the Plots tab.
+
+I downloaded Chapter 8 code from Applied Spatial Data Analysis with R, <https://asdar-book.org/>, for generating random variograms. An initial empirical, or sample, variogram is calculated and plotted for median tp in 2023, and that object is saved. Then tp values are randomly sampled and assigned to the coordinates so that a random semivariogram can be calculated. That is done 100 times, and the grey lines of the random semivariograms are plotted with the blue line of the empirical semivariogram. The semivariogram for salinity shows suggestive evidence of spatial autocorrelation out to \~ 10 km compared to randomized semivariograms. I have used the script below to explore spatial structure in National Aquatic Resource Surveys (NARS) data. Output from this code chunk will be under the Plots tab.
+
 ```{r random_semivar}
 print(xyplot(gamma ~ dist, z_tpmed_sv1, pch = 3, type = 'b', lwd = 2, col = 'darkblue',
              panel = function(x, y, ...) {
@@ -1601,9 +1601,10 @@ print(xyplot(gamma ~ dist, z_tpmed_sv1, pch = 3, type = 'b', lwd = 2, col = 'dar
 
 ```
 
-
 ## Robust Semivariogram Median TP 2023
+
 Output from this code chunk will be under the Plots tab.
+
 ```{r robust_semivar}
 # Semivariograms are sensitive to outliers.  See https://pdixon.stat.iastate.edu/stat406/notes/part 3b-4.pdf
 # so use Cressie-Hawkins to create robust variogram
@@ -1625,6 +1626,70 @@ print(xyplot(gamma ~ dist, z_tpmed_sv3, pch = 3, type = 'b', lwd = 2, col = 'dar
 ))
 
 
+```
+
+
+## TN Cloud and Semivariogram 2023
+
+```{r tn_cloud}
+
+ggplot(tptn_bw_med2023, aes(tn_med)) + geom_histogram()
+# histogram of tp_med, clearly right skewed
+
+# log transformation not that helpful so stick with original data, plus can try robust methods
+ggplot(tptn_bw_med2023, aes(log(tn_med))) + geom_histogram()
+summary(tptn_bw_med2023$tn_med)
+
+# Semivariogram Cloud
+z_tnmed_cloud =  variogram(tn_med ~ 1, tptn_bw_med2023, cloud = TRUE)
+class(z_tnmed_cloud)
+plot(z_tnmed_cloud) # default plot from gstat
+# quite of smear of points
+z1_cloud <- as.data.frame(z_tnmed_cloud)
+names(z1_cloud)
+View(z1_cloud) # brings up the semivariance cloud data so we can sort on gamma, the semivariance, to find our maximum gamma occurs at a pair of sites about 15.7 km apart. But, where are those sites and what are their tp concentrations? Also, the distinct horizontal line of points at very high semivariances indicates a spatial outliers, and observation 18 is always one of the pair of sites making up those outliers
+
+# use ggplot2 and plotly to make cloud interactive
+zcloud_plotly <- ggplot(z1_cloud, aes(dist, gamma)) + geom_point()  + labs(x = "Euclidean Distance (m)", y = "Semivariance", title = "tn_med Semivariogram Cloud") + scale_x_continuous(labels=comma)
+ggplotly(zcloud_plotly)
+# https://r-spatial.github.io/gstat/reference/plot.variogramCloud.html
+
+
+# now going back to cloud plot we see a pair of numbers identifying that point based on obs 18 and 6.  We can view z1 and enter 75 under left and 56 under right to filter to only that point.   
+view(tptn_bw_med2023)
+# 18 and 6 are the the row numbers in the data frame tptn_bw_med2023 so we can get get the tp_med measurements and hand calculate gamma in z1.
+# From tptn_bw_med2023 we get
+# 18, BAY-GR-LAGOON, has a tp_med of 0.0545
+# 6, BAY-CROOKED U-1, has a tp_med of 0.0085
+
+# gamma = 1/2(z1 - z2)^2 = 1/2(0.0545 - 0.0085)^2 = 1/2(0.046^2) = 1/2(0.002116)
+# gamma = 0.001058
+
+# Semivariogram Plot
+# accept the defaults
+z_tnmed_sv1 = variogram(tn_med ~1, tptn_bw_med2023)
+plot(z_tnmed_sv1, ylab = "tp_med Semivariance")
+# note the smaller scale now on the y-axis
+# how are these 15 points, and their semivariance and distance, related to the cloud we saw earlier?
+
+plot(z_tnmed_sv1, plot.numbers = TRUE) #shows number of pairs in each binned point and we see that in the corresponding semivariogram object
+
+
+# now specify cutoff and width arguments.  width specifies the distance size class, or bin or lag size, over which we will average the distances and semivariances we had in the cloud.  The specifications below mean we look at those points from the cloud in 600 m increments out to 12,000 m so this semivariogram plot will have 8 points plotted.
+z_tnmed_sv2 = variogram(tn_med ~1, tptn_bw_med2023, cutoff = 12000, width = 800)
+plot(z_tnmed_sv2, ylab = "tn_med Semivariance")
+View(z_mtned_sv2)
+# now view cloud data frame and filter for distances (dist) 0-800
+View(z1_cloud)
+# those are 4 cloud points that had both averages taken of distance and gamma to make that first point in the semivariogram plot
+
+filter(z_tnmed_cloud, dist <= 800) %>% 
+  summarize(
+    np = dplyr::n(),
+    mean_dist = mean(dist),
+    mean_gamma = mean(gamma)
+  )
+# these results match the z_med_sv2 results
 ```
 
 ## Station and Polygon Issues
