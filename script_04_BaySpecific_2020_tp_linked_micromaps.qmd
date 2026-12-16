@@ -1505,7 +1505,7 @@ tmap_save(
 
 ```
 
-## Distances and Semivariogram Cloud
+## TP Distances and Semivariogram Cloud 2023
 
 ```{r distances}
 
@@ -1582,7 +1582,7 @@ filter(z_tpmed_cloud, dist <= 800) %>%
 # these results match the z_med_sv2 results
 ```
 
-## Random semivariograms Median TP 2023
+## TP Random semivariograms Median 2023
 
 I downloaded Chapter 8 code from Applied Spatial Data Analysis with R, <https://asdar-book.org/>, for generating random variograms. An initial empirical, or sample, variogram is calculated and plotted for median tp in 2023, and that object is saved. Then tp values are randomly sampled and assigned to the coordinates so that a random semivariogram can be calculated. That is done 100 times, and the grey lines of the random semivariograms are plotted with the blue line of the empirical semivariogram. The semivariogram for salinity shows suggestive evidence of spatial autocorrelation out to \~ 10 km compared to randomized semivariograms. I have used the script below to explore spatial structure in National Aquatic Resource Surveys (NARS) data. Output from this code chunk will be under the Plots tab.
 
@@ -1601,7 +1601,7 @@ print(xyplot(gamma ~ dist, z_tpmed_sv1, pch = 3, type = 'b', lwd = 2, col = 'dar
 
 ```
 
-## Robust Semivariogram Median TP 2023
+## TP Robust Semivariogram Median 2023
 
 Output from this code chunk will be under the Plots tab.
 
@@ -1689,7 +1689,7 @@ filter(z_tnmed_cloud, dist <= 800) %>%
     mean_dist = mean(dist),
     mean_gamma = mean(gamma)
   )
-# these results match the z_med_sv2 results
+# these results match the z_tnmed_sv2 results
 ```
 
 ## Station and Polygon Issues
