@@ -1628,7 +1628,6 @@ print(xyplot(gamma ~ dist, z_tpmed_sv3, pch = 3, type = 'b', lwd = 2, col = 'dar
 
 ```
 
-
 ## TN Cloud and Semivariogram 2023
 
 ```{r tn_cloud}
