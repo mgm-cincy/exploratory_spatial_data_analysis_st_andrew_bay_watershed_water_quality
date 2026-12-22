@@ -1359,9 +1359,10 @@ Trying to see if NA's occurred in the same time period and if very high TP conce
 
 ```{r facet_map}
 
+tp_bw_all <- dplyr::filter(all_station3, sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC." & (year == 2020 | year == 2021 | year == 2022 | year == 2023))
+
 sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
 
-tp_bw_all <- dplyr::filter(all_station3, sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC." & (year == 2020 | year == 2021 | year == 2022 | year == 2023))
 
 tp_bubble_facet <- tm_shape(sf_bbl2) +
   tm_fill("#dddddd") + 
@@ -1427,7 +1428,7 @@ bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer 
 
 
 
-tptn_bw_med2023 <- tp_bw_all2023 %>% 
+tptn_bw_med2023 <- tp_bw_all %>% 
   dplyr::filter(., year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
   dplyr::select(., tp, tn, monitoring_location_id) %>% 
   group_by(., monitoring_location_id) %>% 

@@ -39,10 +39,17 @@ library(scales) # comma instead of scientific notation
 
 ```
 
-## Purpose
+## Purpose and Results
+
 The purpose of this script is to measure the strength of spatial autocorrelation in the median TP and TN values collected at 53 sites in 2023. Spatial autocorrelation in nutrient concentrations will be evaluated using semivariogram clouds and semivariogram plots. The dataset used in this analysis is tptn_bw_med2023, which is generated in the STEM Median Bubble Maps chunk of script 04.
 
+I think an interesting evaluation of spatial autocorrelation will come from modeling TP and TN as a function of distance to nearest land and salinity.
+
+Results:  Neither median TP nor median TN showed strong evidence of spatial autocorrelation based on semivariogram clouds, randomized semivariograms and robust semivariograms. 
+
 ## Log
+
+2026-12-22 ran 2023 median TN values through semivariogram cloud, randomized semivariogram plot and robust semivariogram plot.
 
 2026-12-17 started this script and added semivariogram cloud for median tn in 2023
 
@@ -172,7 +179,9 @@ print(xyplot(gamma ~ dist, z_tpmed_sv3, pch = 3, type = 'b', lwd = 2, col = 'dar
 ```
 
 ## TN Cloud and Semivariogram 2023
-As with TP, observation 18, 
+
+As with TP, observation 18, is an outlier.
+
 ```{r tn_cloud}
 
 ggplot(tptn_bw_med2023, aes(tn_med)) + geom_histogram()
@@ -235,3 +244,47 @@ filter(z_tnmed_cloud, dist <= 800) %>%
 # these results match the z_tnmed_sv2 results
 ```
 
+## TN Random semivariograms Median 2023
+
+
+```{r random_semivar}
+print(xyplot(gamma ~ dist, z_tnmed_sv1, pch = 3, type = 'b', lwd = 2, col = 'darkblue',
+             panel = function(x, y, ...) {
+               for (i in 1:100) {
+                 tptn_bw_med2023$random = sample(tptn_bw_med2023$tn_med)
+                 v = variogram(random ~ 1, tptn_bw_med2023)
+                 llines(v$dist, v$gamma, col = 'grey')
+               }
+               panel.xyplot(x, y, ...)
+             },
+             ylim = c(0, 0.02), xlab = 'distance', ylab = 'TN Median semivariance'
+))
+
+```
+
+## TN Robust Semivariogram Median 2023
+
+Output from this code chunk will be under the Plots tab.
+
+```{r robust_semivar}
+# Semivariograms are sensitive to outliers.  See https://pdixon.stat.iastate.edu/stat406/notes/part 3b-4.pdf
+# so use Cressie-Hawkins to create robust variogram
+
+z_tnmed_sv3 = variogram(tn_med ~1, tptn_bw_med2023, cressie = TRUE)
+plot(z_tnmed_sv3, cressie =TRUE, ylab = "Median TN Robust Semivariance")
+# change ylim below in random semivariogram based on this plot
+
+print(xyplot(gamma ~ dist, z_tnmed_sv3, pch = 3, type = 'b', lwd = 2, col = 'darkblue',
+             panel = function(x, y, ...) {
+               for (i in 1:100) {
+                 tptn_bw_med2023$random = sample(tptn_bw_med2023$tn_med)
+                 v = variogram(random ~ 1, tptn_bw_med2023, cressie = TRUE)
+                 llines(v$dist, v$gamma, col = 'grey')
+               }
+               panel.xyplot(x, y, ...)
+             },
+             ylim = c(0, 0.010), xlab = 'distance', ylab = 'TN Median robust semivariance'
+))
+
+
+```
