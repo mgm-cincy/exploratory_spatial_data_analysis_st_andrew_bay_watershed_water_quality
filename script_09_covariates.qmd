@@ -45,13 +45,13 @@ The purpose of this script is build a model of nutrient concentration as a funct
 
 ## Log
 
-
+2026-12-23 calculated distance to nearest municipal land, need to doulbe check those distances.
 
 ## Distance Covariate
 
-I think using sf_bbl2 as those polygons are of waterbodies so tn and tp points within the waterbodies get assigned a distance of 0. Five points return a non-zero distance ranging from 1.6 to 224.5 m. Those points include:  BAY-BURNT M-1U (1.6), BAY-CROOKED U-1 (18.6), BAY-CROOKED-UPPER-2 (2.4), BAY-GR-LAGOON-3 (7.3) and BAY-WE-STBAY-3 (224.5).
+I think using sf_bbl2 is wrong as those polygons are of waterbodies so tn and tp points within the waterbodies get assigned a distance of 0. Five points return a non-zero distance ranging from 1.6 to 224.5 m. Those points include:  BAY-BURNT M-1U (1.6), BAY-CROOKED U-1 (18.6), BAY-CROOKED-UPPER-2 (2.4), BAY-GR-LAGOON-3 (7.3) and BAY-WE-STBAY-3 (224.5).
 
-I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port.
+I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port. Have 6 stations that are assigned a 0 distance to municipal polygons.
 
 ```{r distance}
 
