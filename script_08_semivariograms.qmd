@@ -45,7 +45,7 @@ The purpose of this script is to measure the strength of spatial autocorrelation
 
 I think an interesting evaluation of spatial autocorrelation will come from modeling TP and TN as a function of distance to nearest land and salinity.
 
-Results:  Neither median TP nor median TN showed strong evidence of spatial autocorrelation based on semivariogram clouds, randomized semivariograms and robust semivariograms. 
+Results: Neither median TP nor median TN showed strong evidence of spatial autocorrelation based on semivariogram clouds, randomized semivariograms and robust semivariograms.
 
 ## Log
 
@@ -245,7 +245,6 @@ filter(z_tnmed_cloud, dist <= 800) %>%
 ```
 
 ## TN Random semivariograms Median 2023
-
 
 ```{r random_semivar}
 print(xyplot(gamma ~ dist, z_tnmed_sv1, pch = 3, type = 'b', lwd = 2, col = 'darkblue',

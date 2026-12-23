@@ -1,0 +1,108 @@
+---
+title: "script_09_covariates"
+author: "Mike McManus"
+format: html
+editor: visual
+editor_options: 
+  chunk_output_type: console
+---
+
+## Libraries
+
+```{r libraries}
+library(tidyverse)
+library(sf)
+library(mapview)
+library(janitor)
+library(leaflet)
+library(leafpop) # for popups in 
+library(leafsync) # sync mapview maps
+library(leafem) # add labels to map
+library(patchwork)
+# install.packages("hydroloom") https://doi-usgs.github.io/hydroloom/
+library(hydroloom)
+library(nhdplusTools) # https://code.usgs.gov/water/hydrogeofetch/-/releases/v2.0.0
+library(tmap)
+library(forcats)
+library(gifski) #for tmap animation
+library(plotly)
+library(webshot) # save mapview object
+library(nngeo)
+library(micromap)
+library(tidyverse)
+library(gstat) # for semivariograms
+library(lattice) # for random semivariogram plots
+library(spmodel) # for spatial modeling
+library(scales) # comma instead of scientific notation
+
+
+
+```
+
+## Purpose and Results
+
+The purpose of this script is build a model of nutrient concentration as a function of salinity, distance to nearest land, and type of nearest land, either incorporated or unincorporated. I think the covariate of nearest land can be derived from taking the median TN and TP points and doing a k=1 nearest neigbhor to the sf_bbl2 polygon.
+
+## Log
+
+
+
+## Distance Covariate
+
+I think using sf_bbl2 as those polygons are of waterbodies so tn and tp points within the waterbodies get assigned a distance of 0. Five points return a non-zero distance ranging from 1.6 to 224.5 m. Those points include:  BAY-BURNT M-1U (1.6), BAY-CROOKED U-1 (18.6), BAY-CROOKED-UPPER-2 (2.4), BAY-GR-LAGOON-3 (7.3) and BAY-WE-STBAY-3 (224.5).
+
+I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port.
+
+```{r distance}
+
+sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
+
+st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
+
+bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
+
+mapview(tptn_bw_med2023) + sf_bbl2
+
+mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1
+
+st_crs(tptn_bw_med2023) == st_crs(bayco1)
+st_crs(bayco1)
+st_crs(tptn_bw_med2023)
+bayco1 <- bayco1 %>% st_transform(3087)
+st_crs(tptn_bw_med2023) == st_crs(bayco1)
+
+
+# code from script 02
+
+# get closest neighbor of revised stations to nearest polygon from sample frame sf_bbl2
+distnn_land1 = st_join(tptn_bw_med2023, bayco1, join = st_nn, k = 1, progress = FALSE)
+class(distnn_land1)
+str(distnn_land1)
+
+# calculate distance to closest neighbor
+dist_land1 = st_nn(tptn_bw_med2023, bayco1,k = 1, returnDist = TRUE, progress = FALSE)
+str(dist_land1)
+head(dist_land1)
+
+# this code goes to 2nd list, the distances, and pulls first element from that list
+dists_land = sapply(dist_land1[[2]], "[", 1)
+dists_land
+
+distnn_land1$dists_land = dists_land
+
+distnn_land1
+print(distnn_land1, n = 53)
+View(distnn_land1)
+# click show in window icon, which is next to the filter icon of distnn_or1 df tab. That dataframe window can be placed next to the synced maps so a match can be made between a station number and a monitoring location name.
+
+
+ggplot(distnn_land1, aes(y = tp_med, x = dists_land)) + geom_point()
+
+ggplot(distnn_land1, aes(y = log(tp_med), x = dists_land)) + geom_point()
+
+ggplot(distnn_land1, aes(y = tn_med, x = dists_land)) + geom_point()
+
+ggplot(distnn_land1, aes(y = log(tn_med), x = dists_land)) + geom_point()
+
+```
+
