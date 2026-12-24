@@ -45,31 +45,232 @@ The purpose of this script is build a model of nutrient concentration as a funct
 
 ## Log
 
+2026-12-24 drew lines connecting station points to nearest land. Consider using MUNITYP, City, Military Base, or Unincorporatedd as land governance type. Need to edit some islands out of Bay County polygons so lines go to mainland. Made script self-contained so no other scripts need to be called to get data.
+
 2026-12-23 calculated distance to nearest municipal land, need to doulbe check those distances.
+
+
+## Reading in WQ Data and Formatting Date Variables
+
+One csv file, win_baywatch_sabnut.csv, uploaded by Ryann Rossi, SASJBEP, on December 23, 2025. Ryan pulled the data from WIN and did some data cleaning. Note activity_start_date comes in as character.
+
+Read in Bays_Bayous_Lakes_V4 shapefile that Rose uploaded to repository. Can I merge wq data, np_ds1, with Baywatch station IDs, bw_id1, by coordinates?
+
+```{r data}
+np_ds1 <- read_csv("data/win_baywatch_sabnut.csv")
+names(np_ds1)
+np_ds1 <- clean_names(np_ds1)
+# spec(np_ds1)
+# names(np_ds1)
+
+
+# See Long and Lat in decimal degrees and date as character
+View(np_ds1) 
+str(np_ds1)
+glimpse(np_ds1)
+class(np_ds1$date)
+
+#zdates <- distinct(np_ds1, activity_start_date)
+#ym_ds1 <- lubridate::mdy(zdates$activity_start_date)
+#floor_date(ym_ds1, "month")
+#saveRDS(zdates, "zdates")
+
+# with activity start date still character have to assign factors
+# have to create activity start date as factor for tmap animation
+np_ds1$date_factor <- np_ds1$date
+np_ds1$yrmm_factor <- np_ds1$date
+
+# convert to date
+np_ds1$date <- lubridate::mdy(np_ds1$date)
+class(np_ds1$date)
+np_ds1$yrmm <- floor_date(np_ds1$date, "month")
+head(np_ds1$yrmm)
+class(np_ds1$yrmm)
+
+# have to create activity start date as factor for tmap animation
+np_ds1 <- arrange(np_ds1, date)
+np_ds1$date_factor <- as_factor(np_ds1$date_factor)
+head(np_ds1$date_factor)
+levels(np_ds1$date_factor)
+
+
+np_ds1$yrmm_factor <- as_factor(as.character(np_ds1$yrmm))
+head(np_ds1$yrmm_factor)
+levels(np_ds1$yrmm_factor)
+
+# filter(dg_sf1, (!is.na(log_n2o))
+
+np_ds1 <- filter(np_ds1, (!is.na(long)))
+# drops to 10,369 obs and summary(mp_ds2$lat) returns no NA
+
+unique(np_ds1$organization_name)
+distinct(np_ds1,bay) %>%  dplyr::arrange(., bay) %>% print(n=Inf)
+# 35 distinct bay entries
+distinct(np_ds1, monitoring_location_id) %>%  dplyr::arrange(., ) %>% print(n=Inf)
+# 130 distinct monitoring location id entries
+
+z1 <- filter(np_ds1, is.na(organization_name))
+# return 7,162 obs
+summary(z1$sta_nr) # code min 1.1 to max 9.5
+# believe having a numeric sta_nr code means this is a Lakewatch/Baywatch station and have long/lat coordinates for these stations
+
+z2 <- filter(np_ds1, organization_name == "FLORIDA LAKEWATCH")
+# return 2,380
+summary(z2$sta_nr) # returns all NAs
+# want to get numeric codes assigned to sta_nr, struggling to get that done
+
+
+```
+
+## Explore Duplicates and NAs
+
+```{r dupes_na}
+# z1 <- get_dupes(np_ds1)
+# 
+# z2 <- filter(np_ds1, (is.na(tn) & !is.na(tp)))
+# 
+# z3 <- filter(np_ds1, is.na(tn))
+```
+
+## Create sf object
+
+Have NA for some lat and long entries so remove these. Also, Numeric Nutrient Criteria (NNC) polygons omit bayous, creeks, and lakes, but includes intracoastal waterway and St. Joe Bay. But bayous, bays, and lakes does have all those polygons. Although, a Burnt Mill Creek station does not hit that polygon.
+
+```{r create_sf}
+
+# create sf object
+coords <- data.frame(longitude  = np_ds1$long, latitude = np_ds1$lat)
+head(coords)
+
+# See Marc Weber workshop above about Coordinate Reference Systems (CRS)
+
+np_sf1 <- st_as_sf(np_ds1, coords = c("long", "lat"), crs =4269) %>% st_transform((5070))
+
+class(np_sf1)
+# read in shapefile
+nnc_1 <- st_read("data_gis/NNC_Bay_Segments.shp")
+class(nnc_1)
+summary(nnc_1)
+distinct(nnc_1, SEGMENT_NA)
+distinct(nnc_1, WATERBODY_)
+
+mapview(nnc_1)
+# Numeric
+
+# see that espg code is 3087
+# asking do the two sf objects have the same CRS
+st_crs(np_sf1) == st_crs(nnc_1)
+
+np_sf1 <- np_sf1 %>% st_transform(3087)
+st_crs(np_sf1) == st_crs(nnc_1)
+
+mapview(np_sf1) + mapview(nnc_1)
+
+# mapview(hab_sf1, zcol = "Depth", cex = "Depth", alpha.regions = .8, legend = TRUE, popup = popupTable(hab_sf1, zcol = c("Depth", "Site"))) + mapview(bigbend_seagrass)
+
+
+```
+
+## Median Stats
+
+```{r median_stats}
+all_station1 <- dplyr::filter(np_sf1, bay == "Crooked Creek" | bay == "Burnt Mill Creek" | bay == "Warren Bayou" | bay == "West Bay" | bay == "Robinson Bayou" | bay == "Beatty Bayou" | bay == "Goose Bayou" | bay == "Upper Goose Bayou" | bay == "Fannin Bayou" | bay == "Mill Bayou" | bay == "North Bay" | bay == "Deer Point Lake" | bay == "Watson Bayou" | bay == "Pitts Bayou"| bay == "Callaway Bayou" | bay == "Laird Bayou" | bay == "Sandy Creek" | bay == "Parker Bayou"| bay == "Eagle Nest Bayou" | bay == "East Bay" | monitoring_location_id == "NWFYI0018" | bay == "Grand Lagoon"| bay == "Johnson Bayou" | bay == "Massalina Bayou" | bay == "Posten Bayou" | bay == "Pretty Bayou" | bay == "St. Andrew Bay")
+
+# second do any filtering out
+all_station2 <- dplyr::filter_out(all_station1, monitoring_location_id == "NWFYI0018")
+# removed 2 obs from FDEP NORTHWEST REGIONAL OPERATIONS CENTER taken near DuPont Bridge in East Bay
+
+# third do renaming and bay re-assignments
+all_station3 <- all_station2 |>
+  mutate(
+    bay = case_when(monitoring_location_id == "BAY-WEST-BAY-12" ~ "West Bay ICWW",
+    monitoring_location_id == "BAY-UPPER-GOOSE-BAYOU-1" ~ "Upper Goose Bayou",
+    monitoring_location_id == "BAY-WE-STBAY-5" ~ "St. Andrew Bay",
+    monitoring_location_id == "BAY-ST-EWBAY-3" ~ "East Bay",
+                       TRUE ~ bay
+                       )
+)
+
+tp_bw_all <- dplyr::filter(all_station3, sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC." & (year == 2020 | year == 2021 | year == 2022 | year == 2023))
+
+tptn_bw_med2023 <- tp_bw_all %>% 
+  dplyr::filter(., year == 2023 & sampling_agency_name == "ST. ANDREW BAY RESOURCE MANAGEMENT ASSOCIATION INC.") %>% 
+  dplyr::select(., tp, tn, monitoring_location_id) %>% 
+  group_by(., monitoring_location_id) %>% 
+  summarize(., tp_min = fivenum(tp)[1],
+            tp_q1 = fivenum(tp)[2],
+            tp_med = fivenum(tp)[3],
+            tp_q3 = fivenum(tp)[4],
+            tp_max = fivenum(tp)[5],
+            tn_min = (fivenum(tn)[1]),
+            tn_q1 = (fivenum(tn)[2]),
+            tn_med = (fivenum(tn)[3]),
+            tn_q3 = (fivenum(tn)[4]),
+            tn_max = (fivenum(tn)[5]),
+            tp_count = dplyr::n(),
+            tp_mean = mean(tp, na.rm = TRUE),
+            tp_na_count = sum(is.na(tp)),
+            tn_count = dplyr::n(),
+            tn_mean = mean(tn, na.rm = TRUE),
+            tn_na_count = sum(is.na(tn)))%>% 
+  print(n = Inf)
+
+```
 
 ## Distance Covariate
 
-I think using sf_bbl2 is wrong as those polygons are of waterbodies so tn and tp points within the waterbodies get assigned a distance of 0. Five points return a non-zero distance ranging from 1.6 to 224.5 m. Those points include:  BAY-BURNT M-1U (1.6), BAY-CROOKED U-1 (18.6), BAY-CROOKED-UPPER-2 (2.4), BAY-GR-LAGOON-3 (7.3) and BAY-WE-STBAY-3 (224.5).
+I think using sf_bbl2 is wrong as those polygons are of waterbodies so tn and tp points within the waterbodies get assigned a distance of 0. Five points return a non-zero distance ranging from 1.6 to 224.5 m. Those points include: BAY-BURNT M-1U (1.6), BAY-CROOKED U-1 (18.6), BAY-CROOKED-UPPER-2 (2.4), BAY-GR-LAGOON-3 (7.3) and BAY-WE-STBAY-3 (224.5).
 
-I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port. Have 6 stations that are assigned a 0 distance to municipal polygons.
+I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port. That island polygon is obs 30. Have 6 stations that are assigned a 0 distance to municipal polygons. Maybe use MUNITYP of City, Military Base, or Unicorporated for neares land governance.
 
-```{r distance}
+Does revised station list from Baywatch fix coordinates for 	BAY-WE-STBAY-3 so it is not on land?
 
-sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
+Bay County polygons have island at mouth of Posten Bayou resulting in a very small distance, 0.31 m to land. That island polygon is obs 129.
 
-st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
+Making connections from station points to nearest land following <https://michaeldorman.github.io/nngeo/reference/st_connect.html>.
+
+```{r connect}
 
 bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
-
-mapview(tptn_bw_med2023) + sf_bbl2
-
-mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1
 
 st_crs(tptn_bw_med2023) == st_crs(bayco1)
 st_crs(bayco1)
 st_crs(tptn_bw_med2023)
 bayco1 <- bayco1 %>% st_transform(3087)
 st_crs(tptn_bw_med2023) == st_crs(bayco1)
+
+line <- st_connect(tptn_bw_med2023, bayco1, progress = FALSE)
+
+plot(st_geometry(tptn_bw_med2023), col = "darkgrey")
+plot(st_geometry(line), add = TRUE)
+plot(st_geometry(bayco1), col = "red", add = TRUE)
+
+str(line)
+class(line)
+
+line1 <- st_as_sf(line)
+class(line1)
+
+mapview(sf_bbl2, col.regions = "yellow") + mapview(bayco1) + mapview(tptn_bw_med2023, col.regions = "darkgrey") + mapview(line1, col.regions = "red")
+
+mapview(bayco1, col.regions = "yellow")"
+```
+
+Also, see <https://cran.r-project.org/web/packages/georob/vignettes/georob_vignette.pdf> for good ESDA.
+
+```{r distance}
+
+# sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
+
+# st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
+
+# bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
+
+# mapview(tptn_bw_med2023) + sf_bbl2
+
+mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1
+
+
 
 
 # code from script 02
@@ -88,6 +289,8 @@ head(dist_land1)
 dists_land = sapply(dist_land1[[2]], "[", 1)
 dists_land
 
+summary(dists_land)
+
 distnn_land1$dists_land = dists_land
 
 distnn_land1
@@ -105,4 +308,3 @@ ggplot(distnn_land1, aes(y = tn_med, x = dists_land)) + geom_point()
 ggplot(distnn_land1, aes(y = log(tn_med), x = dists_land)) + geom_point()
 
 ```
-
