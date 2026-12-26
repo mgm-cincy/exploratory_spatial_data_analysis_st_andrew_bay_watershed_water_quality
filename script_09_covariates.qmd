@@ -45,10 +45,11 @@ The purpose of this script is build a model of nutrient concentration as a funct
 
 ## Log
 
+2026-12-26 Checking distances of station to land against ESRI imagery, stopped at obs 15 BAY-EA-STBAY-5
+
 2026-12-24 drew lines connecting station points to nearest land. Consider using MUNITYP, City, Military Base, or Unincorporatedd as land governance type. Need to edit some islands out of Bay County polygons so lines go to mainland. Made script self-contained so no other scripts need to be called to get data.
 
 2026-12-23 calculated distance to nearest municipal land, need to doulbe check those distances.
-
 
 ## Reading in WQ Data and Formatting Date Variables
 
@@ -223,13 +224,15 @@ I think using sf_bbl2 is wrong as those polygons are of waterbodies so tn and tp
 
 I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port. That island polygon is obs 30. Have 6 stations that are assigned a 0 distance to municipal polygons. Maybe use MUNITYP of City, Military Base, or Unicorporated for neares land governance.
 
-Does revised station list from Baywatch fix coordinates for 	BAY-WE-STBAY-3 so it is not on land?
+Does revised station list from Baywatch fix coordinates for BAY-WE-STBAY-3 so it is not on land?
 
 Bay County polygons have island at mouth of Posten Bayou resulting in a very small distance, 0.31 m to land. That island polygon is obs 129.
 
 Making connections from station points to nearest land following <https://michaeldorman.github.io/nngeo/reference/st_connect.html>.
 
 ```{r connect}
+
+st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
 
 bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
 
@@ -238,6 +241,9 @@ st_crs(bayco1)
 st_crs(tptn_bw_med2023)
 bayco1 <- bayco1 %>% st_transform(3087)
 st_crs(tptn_bw_med2023) == st_crs(bayco1)
+
+names(bayco1)
+mapview(bayco1, zcol = "MUNITYP")
 
 line <- st_connect(tptn_bw_med2023, bayco1, progress = FALSE)
 
@@ -251,7 +257,7 @@ class(line)
 line1 <- st_as_sf(line)
 class(line1)
 
-mapview(sf_bbl2, col.regions = "yellow") + mapview(bayco1) + mapview(tptn_bw_med2023, col.regions = "darkgrey") + mapview(line1, col.regions = "red")
+mapview(bayco1, zcol = "MUNITYP") + mapview(tptn_bw_med2023, col.regions = "darkgrey") + mapview(line1, col.regions = "red")
 
 mapview(bayco1, col.regions = "yellow")"
 ```
@@ -260,18 +266,7 @@ Also, see <https://cran.r-project.org/web/packages/georob/vignettes/georob_vigne
 
 ```{r distance}
 
-# sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
-
-# st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
-
-# bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
-
-# mapview(tptn_bw_med2023) + sf_bbl2
-
-mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1
-
-
-
+mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1)
 
 # code from script 02
 
