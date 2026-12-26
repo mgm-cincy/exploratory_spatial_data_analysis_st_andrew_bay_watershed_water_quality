@@ -246,6 +246,7 @@ names(bayco1)
 mapview(bayco1, zcol = "MUNITYP")
 
 line <- st_connect(tptn_bw_med2023, bayco1, progress = FALSE)
+class(line)
 
 plot(st_geometry(tptn_bw_med2023), col = "darkgrey")
 plot(st_geometry(line), add = TRUE)
@@ -266,7 +267,7 @@ Also, see <https://cran.r-project.org/web/packages/georob/vignettes/georob_vigne
 
 ```{r distance}
 
-mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1)
+mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1
 
 # code from script 02
 
