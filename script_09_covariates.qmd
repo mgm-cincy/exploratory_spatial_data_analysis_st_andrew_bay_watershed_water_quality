@@ -234,6 +234,8 @@ Making connections from station points to nearest land following <https://michae
 
 ```{r connect}
 
+sf_bbl2 <- st_read("output_sampleframes_surveys/sf_bbl2.shp")
+
 st_layers("data_gis/MunicipalBoundary_-4686513074268482007.gpkg")
 
 bayco1 <- st_read("data_gis/MunicipalBoundary_-4686513074268482007.gpkg", layer = "Municipal_Boundaries")
@@ -260,9 +262,9 @@ class(line)
 line1 <- st_as_sf(line)
 class(line1)
 
-mapview(bayco1, zcol = "MUNITYP") + mapview(tptn_bw_med2023, col.regions = "darkgrey") + mapview(line1, col.regions = "red")
+mapview(bayco1, zcol = "MUNITYP") + mapview(tptn_bw_med2023, col.regions = "darkgrey") + mapview(line1, col.regions = "red") + mapview(sf_bbl2)
 
-mapview(bayco1, col.regions = "yellow")"
+mapview(bayco1, col.regions = "yellow") + mapview(sf_bbl2)
 ```
 
 Also, see <https://cran.r-project.org/web/packages/georob/vignettes/georob_vignette.pdf> for good ESDA.
