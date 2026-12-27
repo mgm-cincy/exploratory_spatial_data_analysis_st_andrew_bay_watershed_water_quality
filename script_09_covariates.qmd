@@ -45,6 +45,8 @@ The purpose of this script is build a model of nutrient concentration as a funct
 
 ## Log
 
+2026-12-27 finished reviewing all 53 stations and their distances to municipal polygons. A dozen stations may need their distances revised.
+
 2026-12-26 Checking distances of station to land against ESRI imagery, stopped at obs 15 BAY-EA-STBAY-5
 
 2026-12-24 drew lines connecting station points to nearest land. Consider using MUNITYP, City, Military Base, or Unincorporatedd as land governance type. Need to edit some islands out of Bay County polygons so lines go to mainland. Made script self-contained so no other scripts need to be called to get data.
@@ -267,7 +269,6 @@ Also, see <https://cran.r-project.org/web/packages/georob/vignettes/georob_vigne
 
 ```{r distance}
 
-mapview(tptn_bw_med2023, col.regions = "yellow") + bayco1
 
 # code from script 02
 
