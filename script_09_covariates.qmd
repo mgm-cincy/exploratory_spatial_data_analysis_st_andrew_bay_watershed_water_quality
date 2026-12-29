@@ -41,7 +41,13 @@ library(scales) # comma instead of scientific notation
 
 ## Purpose and Results
 
-The purpose of this script is build a model of nutrient concentration as a function of salinity, distance to nearest land, and type of nearest land, either incorporated or unincorporated. I think the covariate of nearest land can be derived from taking the median TN and TP points and doing a k=1 nearest neigbhor to the sf_bbl2 polygon.
+The purpose of this script is build a model of nutrient concentration as a function of salinity, distance to nearest land, and type of nearest land, either incorporated or unincorporated. I think the covariate of nearest land can be derived from taking the median TN and TP points and doing a k=1 nearest neighbor to the sf_bbl2 polygon.
+
+Results The following 12 twelve stations were identified as needing possible changes in their distances to the nearest land based on the municipal polygon spatial layer.
+
+1.  BAY-BURNT M-1U has a zero distance because station point is on unicorporated polygon by SR 388 bridge.
+
+2.  
 
 ## Log
 
@@ -224,7 +230,7 @@ tptn_bw_med2023 <- tp_bw_all %>%
 
 I think using sf_bbl2 is wrong as those polygons are of waterbodies so tn and tp points within the waterbodies get assigned a distance of 0. Five points return a non-zero distance ranging from 1.6 to 224.5 m. Those points include: BAY-BURNT M-1U (1.6), BAY-CROOKED U-1 (18.6), BAY-CROOKED-UPPER-2 (2.4), BAY-GR-LAGOON-3 (7.3) and BAY-WE-STBAY-3 (224.5).
 
-I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Aubdobon Island near the port. That island polygon is obs 30. Have 6 stations that are assigned a 0 distance to municipal polygons. Maybe use MUNITYP of City, Military Base, or Unicorporated for neares land governance.
+I think I should be using the municipal polygon for calculating distances from a station point to land. Looks like with municipal polygon will get some 0 distances. Also, BAY-ST-EWBAY-1 may get a distance calculated to Audubon Island near the port. That island polygon is obs 30. Have 6 stations that are assigned a 0 distance to municipal polygons. Maybe use MUNITYP of City, Military Base, or Unicorporated for neares land governance.
 
 Does revised station list from Baywatch fix coordinates for BAY-WE-STBAY-3 so it is not on land?
 
