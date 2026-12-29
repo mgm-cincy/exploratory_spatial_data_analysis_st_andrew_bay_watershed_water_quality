@@ -45,9 +45,17 @@ The purpose of this script is build a model of nutrient concentration as a funct
 
 Results The following 12 twelve stations were identified as needing possible changes in their distances to the nearest land based on the municipal polygon spatial layer.
 
-1.  BAY-BURNT M-1U has a zero distance because station point is on unicorporated polygon by SR 388 bridge.
+1.  BAY-BURNT M-1U has a zero distance because station point is on unincorporated polygon by SR 388 bridge.
 
-2.  
+2.  BAY-CROOKED U-1 has a zero distance because station point in on unincorporated polygon of a bend on Crooked Creek across from River Camp kayak launch.
+
+3.  BAY-DEERPOIN-3 has distance of 460 m to mainland, although in imagery line crosses a delta island of wetlands. I think this distance does not need to be changed.
+
+4.  BAY-GR-LAGOON-2 has a zero distance because point is on an unincorporated polygon peninsula. But in imagery, no such polygon exists.
+
+5.  BAY-GR-LAGOON-3 has a zero distance because point is on an unincorporated polygon, which in imagery is a marsh by an outfall.
+
+6.  
 
 ## Log
 
