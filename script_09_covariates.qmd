@@ -55,7 +55,19 @@ Results The following 12 twelve stations were identified as needing possible cha
 
 5.  BAY-GR-LAGOON-3 has a zero distance because point is on an unincorporated polygon, which in imagery is a marsh by an outfall.
 
-6.  
+6.  BAY-GR-LAGOON-4 is 85 m from land in the middle of boat slips.
+
+7.  BAY-GR-LAGOON-5 is 26 m from St. Andrew State Park campground.
+
+8.  BAY-JOHNSON-BAYOU-1 is has a zero distance because sits within municipal polygon type of city by the petroleum storage stanks in Panama City. Likely get a new distance by having point measured to edge of Johnson Bayou polygon in sf_bbl2 spatial layer.
+
+9.  BAY-LA-BAYOU-3 is 16 m because line is drawn from point to bridge crossing of CR 2297.
+
+10. BAY-POSTEN-BAYOU-1 is 0.30 m because line is drawn from point to unincorporated polygon misidentified/mistakenly drawn to an island polygon at mouth of Posten Bayou. Yet, ESRI imagery does not show an island. Likely will edit out that island polygon and recalculate distance.
+
+11. BAY-ST-EWBAY-1 has a distance of 195 m to Audubon Island.
+
+12. BAY-WE-STBAY-3 has a zero distance because point is within unincorporated polygon on west bank of Burnt Mill Creek.
 
 ## Log
 
