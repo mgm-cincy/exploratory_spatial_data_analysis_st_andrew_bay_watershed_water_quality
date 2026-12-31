@@ -1,5 +1,5 @@
 ---
-title: "script_09_covariates"
+title: "script_09_distance_covariates"
 author: "Mike McManus"
 format: html
 editor: visual
@@ -297,7 +297,6 @@ Also, see <https://cran.r-project.org/web/packages/georob/vignettes/georob_vigne
 
 ```{r distance}
 
-
 # code from script 02
 
 # get closest neighbor of revised stations to nearest polygon from sample frame sf_bbl2
@@ -333,3 +332,12 @@ ggplot(distnn_land1, aes(y = tn_med, x = dists_land)) + geom_point()
 ggplot(distnn_land1, aes(y = log(tn_med), x = dists_land)) + geom_point()
 
 ```
+
+
+## Revised Station Locations
+```{r}
+
+mapview(rev_station_sf2, col.regions = "yellow") + tptn_bw_med2023 + mapview(bayco1, zcol = "MUNITYP")
+
+```
+
